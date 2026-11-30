@@ -73,10 +73,15 @@ if [ "$SG" = "None" ] || [ -z "$SG" ]; then
   info "Grupo de seguridad creado: $SG (puertos 80 y 22)"
 fi
 
-AMI=$(aws ec2 describe-images --owners 099720108477 \
-  --filters "Name=name,Values=ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-amd64-server-*" "Name=state,Values=available" \
-  --query 'sort_by(Images,&CreationDate)[-1].ImageId' --output text)
-[ -z "$AMI" ] || [ "$AMI" = "None" ] && error "No se encontró la imagen de Ubuntu 24.04."
+# AMI oficial de Ubuntu 24.04 publicada por Canonical como parámetro público de SSM
+AMI=$(aws ssm get-parameter --name /aws/service/canonical/ubuntu/server/24.04/stable/current/amd64/hvm/ebs-gp3/ami-id \
+  --query Parameter.Value --output text 2>/dev/null)
+if [ -z "$AMI" ] || [ "$AMI" = "None" ]; then
+  AMI=$(aws ec2 describe-images --owners 099720108477 \
+    --filters "Name=name,Values=ubuntu/images/*ubuntu-noble-24.04-amd64-server-*" "Name=state,Values=available" \
+    --query 'sort_by(Images,&CreationDate)[-1].ImageId' --output text)
+fi
+{ [ -z "$AMI" ] || [ "$AMI" = "None" ]; } && error "No se encontró la imagen de Ubuntu 24.04."
 info "Imagen Ubuntu 24.04: $AMI"
 
 # ---------------------------------------------------------------- script de arranque de la instancia
