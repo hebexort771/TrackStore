@@ -84,9 +84,23 @@ Flujo de una venta: **abrir turno** (caja + fondo) → escanear → (opcional) c
 - Tras 15 minutos sin actividad el navegador cierra la sesión y vuelve al login (además del vencimiento en el servidor, RN-01.3).
 - Ante cualquier `401` se vuelve al login con el motivo; ante `403` se muestra el mensaje del servidor.
 
-## 6. Guía visual
+## 6. Guía visual — identidad "Botella y latón"
 
-- Tipografía del sistema, montos con cifras tabulares y símbolo `S/` (formato `es-PE`, 2 decimales).
-- Colores semánticos: verde = vigente/normal/emitida; ámbar = por vencer/crítico/denegado; rojo = vencido/agotado/anulada.
-- Semáforo de vencimiento: verde > 30 días, amarillo de 1 a 30 días, rojo vencido o vence hoy (RN-15.1).
-- Diseño adaptable: en pantallas angostas el menú y el resumen del POS se apilan.
+| Token | Valor | Uso |
+| :--- | :--- | :--- |
+| Botella | `#0F3D3A` | Menú lateral, panel del login, totales |
+| Verde de acción | `#16695F` | Botones principales, foco de campos, barras del gráfico |
+| Latón | `#B98A2E` | Solo marca: logo, ítem activo del menú, primer lote del login, foco de teclado |
+| Fondo | `#F3F6F5` | Fondo general (gris verdoso frío) |
+| Vigente / Por vencer / Vencido | `#1F7A4D` / `#9A5B00` / `#A8271F` | Semáforo de vencimientos y estados |
+
+- **Tipografía** (incluida en `frontend/fuentes/`, licencia SIL OFL, sin depender de internet):
+  - **Fraunces** (serif variable): nombre de la marca, títulos de vista y de diálogos.
+  - **IBM Plex Sans**: toda la interfaz, con cifras tabulares para montos.
+  - **IBM Plex Mono**: solo datos de código (SKU, código de barras, lotes) y el ticket térmico.
+- **Logo:** tres lotes apilados; el superior, en latón, es el que sale primero (FEFO).
+- **Login:** pantalla dividida; a la izquierda, una pila de etiquetas de lote ordenadas por fecha de vencimiento que explica el FEFO de un vistazo.
+- **Íconos:** de línea en SVG, dibujados a mano en `app.js` (sin librerías).
+- **Etiquetas de estado:** en minúsculas, con un punto de color; los encabezados de tabla van en sentido de oración, sin mayúsculas sostenidas.
+- **Movimiento:** solo la aparición de diálogos y avisos; se desactiva con `prefers-reduced-motion`.
+- **Adaptable:** en pantallas angostas el menú y el resumen del POS se apilan y el panel del login se reduce.

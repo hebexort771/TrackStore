@@ -89,7 +89,7 @@ function renderPOS() {
     <div class="pos">
       <section class="panel">
         <form class="escaner" id="form-escaner" autocomplete="off">
-          <input id="escaner" placeholder="Escanee el código de barras o escriba nombre / SKU  (ej. 3*7751271012345)" autofocus>
+          <input id="escaner" placeholder="Escanea o escribe el producto" autofocus>
           <button class="btn btn-primario">Agregar</button>
         </form>
         <div id="carrito"></div>
@@ -107,6 +107,7 @@ function renderPOS() {
         </div>
         <div class="atajos">
           <span class="tecla">Enter</span><span>agregar código escaneado</span>
+          <span class="tecla">3*</span><span>antes del código, agrega 3 unidades</span>
           <span class="tecla">↑ ↓</span><span>seleccionar línea</span>
           <span class="tecla">+ −</span><span>cantidad de la línea</span>
           <span class="tecla">F6</span><span>cambiar lote de la línea</span>
@@ -162,7 +163,7 @@ function renderCarrito() {
       <td class="derecha"><input type="number" data-cant min="1" step="1" value="${item.cantidad}" aria-label="Cantidad"></td>
       <td class="derecha nowrap">${soles(p.precio_unitario)}</td>
       <td class="derecha nowrap"><strong>${soles(deCentimos(aCentimos(p.precio_unitario) * item.cantidad))}</strong></td>
-      <td><button class="btn-icono" data-acc="quitar" data-id="${i}" title="Quitar línea">🗑</button></td></tr>`;
+      <td><button class="btn-icono" data-acc="quitar" data-id="${i}" title="Quitar línea" aria-label="Quitar línea"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></td></tr>`;
   }).join('');
   $('#carrito').innerHTML = POS.carrito.length ? `<div class="tabla-envoltura"><table class="carrito">
       <thead><tr><th>Producto</th><th>Lote</th><th class="derecha">Cant.</th><th class="derecha">Precio</th><th class="derecha">Subtotal</th><th></th></tr></thead>

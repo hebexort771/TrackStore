@@ -284,7 +284,7 @@ async function vistaDashboard(raiz) {
           <div class="e-rojo"><strong>${d.semaforo.rojo}</strong>Vencidos</div></div>
         <h3 style="margin:1rem 0 .4rem">Lotes que requieren atención</h3>
         ${lista(d.lotes_por_vencer, l => `<li><span>${esc(l.producto)} · <span class="mono">${esc(l.codigo_lote)}</span> (${l.stock_actual} u.)</span>
-          ${etiqueta(l.dias_para_vencer > 0 ? `vence en ${l.dias_para_vencer} d` : 'VENCIDO', l.semaforo)}</li>`, 'Ningún lote por vencer en 30 días.')}
+          ${etiqueta(l.dias_para_vencer > 0 ? `vence en ${l.dias_para_vencer} d` : 'Vencido', l.semaforo)}</li>`, 'Ningún lote por vencer en 30 días.')}
       </div>
       <div class="panel"><div class="panel-titulo"><h2>Más vendidos (${d.dias} días)</h2></div>
         ${lista(d.top_productos, p => `<li><span>${esc(p.producto)}</span><span>${p.unidades} u. · ${soles(p.importe)}</span></li>`)}</div>

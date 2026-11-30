@@ -83,3 +83,11 @@ Se implementaron la base de datos, el backend y el frontend según esta especifi
 
 ### Verificación
 `backend/tests/prueba_integral.py` (42 comprobaciones) pasó contra la imagen Docker real: FEFO 5+2 entre lotes, partición manual, dos cajas vendiendo a la vez la última unidad (una aceptada y otra rechazada, stock nunca negativo), folios sin saltos aunque una venta falle, IGV incluido (S/ 70.00 = 59.32 + 10.68), pagos mixtos con vuelto, arqueo ciego, anulación con reintegro a los lotes de origen y rechazo pasados 10 días, mermas, RN-02.2, bloqueo por fuerza bruta, 401/403 y auditoría sin contraseñas ni hashes. También se probó el flujo completo del POS en un navegador real.
+
+---
+
+## 2026-11-30 — Publicación en AWS e identidad visual
+
+- **Despliegue en AWS Academy** (`deploy/aws/desplegar.sh`): EC2 Ubuntu 24.04 `t3.small` con IP elástica; ver `docs/DESPLIEGUE_AWS.md`.
+- **Dominio y HTTPS** *(Propuesta IA, aprobada)*: `trackstore.duckdns.org` con Caddy y Let's Encrypt (`docker-compose.https.yml`); cookie `Secure` y la IP real del cliente en la auditoría.
+- **Rediseño visual** *(Propuesta IA, aprobada)*: identidad "Botella y latón", fuentes Fraunces e IBM Plex incluidas, logo, íconos SVG, login a pantalla dividida y menú agrupado por secciones. No cambia ninguna regla de negocio ni endpoint (ver `docs/DISENO_FRONTEND.md` §6).
