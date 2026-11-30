@@ -1,0 +1,31 @@
+# TrackStore — capa opcional de HTTPS con Caddy (certificado gratuito de Let's Encrypt).
+# Uso:  DOMINIO=midominio.duckdns.org en .env y luego
+#       docker compose -f docker-compose.yml -f docker-compose.https.yml up -d
+services:
+  app:
+    # La app ya no se publica directamente: solo Caddy la expone por 80/443.
+    ports: !reset []
+    environment:
+      COOKIE_SEGURA: "true"
+    # Confía en X-Forwarded-For de Caddy para registrar la IP real del cliente en la auditoría.
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "2",
+              "--proxy-headers", "--forwarded-allow-ips", "*"]
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - app
+    environment:
+      DOMINIO: ${DOMINIO:?Defina DOMINIO en .env}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/https/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_datos:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_datos:
+  caddy_config:

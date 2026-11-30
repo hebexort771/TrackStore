@@ -26,7 +26,7 @@ TrackStore nace para sustituir el control manual en hojas de cálculo compartida
 **En Mac, con doble clic:** `iniciar_trackstore.command` enciende Docker Desktop, crea `.env` con contraseñas aleatorias de base de datos (solo la primera vez), levanta los contenedores y abre el navegador; `detener_trackstore.command` lo detiene conservando los datos. El progreso queda en `_inicio.log`.
 
 **En AWS (AWS Academy Learner Lab):** con el lab iniciado, en su terminal:
-`curl -fsSL https://raw.githubusercontent.com/hebexort771/TrackStore/main/deploy/aws/desplegar.sh | bash` — guía completa en [`docs/DESPLIEGUE_AWS.md`](docs/DESPLIEGUE_AWS.md).
+`curl -fsSL https://raw.githubusercontent.com/hebexort771/TrackStore/main/deploy/aws/desplegar.sh | bash` — guía completa (incluye dominio gratuito y HTTPS con `docker-compose.https.yml`) en [`docs/DESPLIEGUE_AWS.md`](docs/DESPLIEGUE_AWS.md).
 
 **Manual (cualquier sistema):**
 

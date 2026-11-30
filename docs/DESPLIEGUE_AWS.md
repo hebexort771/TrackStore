@@ -34,6 +34,15 @@ Costo aproximado: unos USD 0.02 por hora de `t3.small` encendida, más el disco 
 
 Qué hace el script: crea el grupo de seguridad, lanza la instancia con un *user data* que instala Docker (script oficial `get.docker.com`), clona este repositorio, genera un `.env` con contraseñas de base de datos aleatorias, levanta `docker compose` en el puerto 80 y reemplaza las contraseñas de demostración (que son públicas en el repositorio) por una aleatoria.
 
+## 2.1 Dominio y HTTPS (opcional, recomendado)
+
+1. En [DuckDNS](https://www.duckdns.org) (gratis) cree un subdominio, por ejemplo `trackstore.duckdns.org`, y apúntelo a la IP elástica.
+2. Con el lab iniciado, en **CloudShell** ejecute:
+   ```bash
+   curl -fsSL https://raw.githubusercontent.com/hebexort771/TrackStore/main/deploy/aws/habilitar_https.sh | DOMINIO=trackstore.duckdns.org bash
+   ```
+El script abre el puerto 443, actualiza el servidor y levanta **Caddy** (`docker-compose.https.yml`) como proxy inverso: obtiene y renueva solo un certificado gratuito de Let's Encrypt, redirige `http://` a `https://`, activa la cookie de sesión `Secure` y pasa la IP real del cliente a la auditoría. La app deja de publicarse directamente.
+
 ## 3. Uso en sesiones siguientes del lab
 
 - Al terminar la sesión (4 horas o **End Lab**), AWS **apaga** la instancia; los datos se conservan en el disco.
