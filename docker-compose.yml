@@ -1,0 +1,54 @@
+# TrackStore — despliegue local (servidor único en la red del negocio)
+#   1) cp .env.example .env   (y cambie las contraseñas)
+#   2) docker compose up -d --build
+#   3) Abrir http://localhost:8000  (o http://IP-DEL-SERVIDOR:8000 desde otra PC/tablet)
+name: trackstore
+
+services:
+  db:
+    build: ./database          # postgres:16 + scripts de inicialización con permisos correctos
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: trackstore
+      POSTGRES_USER: ${DB_ADMIN_USER:-trackstore_admin}
+      POSTGRES_PASSWORD: ${DB_ADMIN_PASSWORD:-cambia_esta_clave_admin}
+      APP_DB_USER: trackstore_app
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:-cambia_esta_clave_app}
+      TZ: America/Lima
+      PGTZ: America/Lima
+    volumes:
+      - datos_postgres:/var/lib/postgresql/data
+    healthcheck:
+      # Por TCP: durante la inicialización Postgres solo escucha por socket, así la app espera al final.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d trackstore"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    # Descomente para administrar la BD desde la Mac (pgAdmin, DBeaver, psql):
+    # ports:
+    #   - "127.0.0.1:5432:5432"
+
+  app:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://trackstore_app:${APP_DB_PASSWORD:-cambia_esta_clave_app}@db:5432/trackstore
+      TASA_IGV: ${TASA_IGV:-0.18}
+      NOMBRE_NEGOCIO: ${NOMBRE_NEGOCIO:-TrackStore}
+      RUC_NEGOCIO: ${RUC_NEGOCIO:-}
+      DIRECCION_NEGOCIO: ${DIRECCION_NEGOCIO:-}
+      COOKIE_SEGURA: ${COOKIE_SEGURA:-false}
+      TZ: America/Lima
+    ports:
+      - "${PUERTO:-8000}:8000"
+    volumes:
+      - respaldos:/app/respaldos
+
+volumes:
+  datos_postgres:
+  respaldos:

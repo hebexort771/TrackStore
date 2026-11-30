@@ -1,0 +1,61 @@
+### TrackStore — Pruebas manuales de la API real (extensión REST Client de VS Code)
+### Requiere el servidor en marcha (docker compose up -d). La cookie de sesión se reutiliza automáticamente.
+@base = http://localhost:8000/api
+
+### 1. Iniciar sesión como cajero
+POST {{base}}/sesion/iniciar
+Content-Type: application/json
+
+{ "usuario": "cajero1", "contrasena": "TrackStore2026!" }
+
+### 2. Buscar producto por código de barras (RNF-01)
+GET {{base}}/productos/codigo_barras/7751271012345
+
+### 3. Lotes vendibles en orden FEFO (RF-07)
+GET {{base}}/productos/1/lotes_vendibles
+
+### 4. Abrir turno de caja (RF-06)
+POST {{base}}/turnos_caja
+Content-Type: application/json
+
+{ "caja_id": 1, "monto_inicial": "100.00" }
+
+### 5. Registrar venta: FEFO automático + pago mixto (RF-09, RF-11)
+POST {{base}}/ventas
+Content-Type: application/json
+
+{
+  "cliente_id": null,
+  "items": [ { "producto_id": 1, "cantidad": 7 } ],
+  "pagos": [
+    { "metodo_pago": "tarjeta_debito", "monto": "10.00", "referencia": "OP-123" },
+    { "metodo_pago": "efectivo", "monto": "50.00" }
+  ]
+}
+
+### 6. Intento prohibido: un cajero anula una venta → 403 (RNF-08)
+POST {{base}}/ventas/1/anular
+Content-Type: application/json
+
+{ "motivo": "Prueba de permisos" }
+
+### 7. Iniciar sesión como administrador
+POST {{base}}/sesion/iniciar
+Content-Type: application/json
+
+{ "usuario": "admin", "contrasena": "TrackStore2026!" }
+
+### 8. Anular venta (≤ 10 días) (RF-12)
+POST {{base}}/ventas/1/anular
+Content-Type: application/json
+
+{ "motivo": "Error de digitación" }
+
+### 9. Dashboard (RF-15)
+GET {{base}}/metricas/dashboard
+
+### 10. Auditoría (RF-14)
+GET {{base}}/auditoria?limite=20
+
+### 11. Cerrar sesión
+POST {{base}}/sesion/cerrar

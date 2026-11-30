@@ -1,0 +1,170 @@
+================================================================================
+                    DOCUMENTO DE DEFINICIÓN Y ALCANCE DE PROYECTO
+                                  PROYECTO: TRACKSTORE
+================================================================================
+
+1. NOMBRE DEL PROYECTO
+--------------------------------------------------------------------------------
+TrackStore: Sistema Integral de Gestión de Inventario, Trazabilidad por Lotes 
+y Punto de Venta (POS)
+
+
+2. DESCRIPCIÓN Y JUSTIFICACIÓN DE LA PROBLEMÁTICA
+--------------------------------------------------------------------------------
+2.1 Descripción de la Situación Actual:
+Actualmente, la empresa gestiona el control de inventario, entradas, salidas y 
+ventas a través de hojas de cálculo compartidas en línea (Excel/Google Sheets). 
+Dicho proceso depende enteramente de la digitación manual por parte de los 
+colaboradores al momento de recibir mercadería o realizar una venta. 
+
+2.2 Problemática Identificada:
+- Ineficiencia Operativa y Cuellos de Botella: La carga manual de datos es lenta 
+  y propensa a errores tipográficos.
+- Pérdidas Económicas por Caducidad: Al no existir un control estricto de fechas 
+  de vencimiento y lotes, los productos perecibles o con vida útil limitada quedan 
+  olvidados en el fondo del almacén, generando mermas y pérdidas directas.
+- Rupturas de Stock y Sobreventas: La falta de sincronización en tiempo real 
+  provoca la venta de productos que físicamente ya están agotados, generando 
+  insatisfacción y reclamos de clientes.
+- Ausencia de Auditoría y Responsabilidad: En una hoja compartida es imposible 
+  determinar quién modificó, eliminó o alteró una fila o celda, facilitando 
+  descuadres de inventario, robos hormiga y descontrol operativo.
+- Carencia de Inteligencia de Negocio: No existen métricas gráficas, reportes 
+  de rotación ni promedios de ingresos confiables que permitan a la gerencia tomar 
+  decisiones de compra acertadas.
+
+2.3 Justificación:
+La migración de un entorno no estructurado (Excel) a una arquitectura formal de 
+software con base de datos relacional y lógica transaccional es indispensable. 
+TrackStore garantizará la integridad referencial de los datos, la automatización 
+de los flujos de almacén y venta, y el aseguramiento del principio FEFO (First 
+Expired, First Out) para optimizar el capital de trabajo de la empresa.
+
+
+3. USUARIOS BENEFICIADOS
+--------------------------------------------------------------------------------
+- Personal de Caja / Venta:
+  Beneficio: Reducción drástica del tiempo de atención por cliente gracias al 
+  uso de lectores de código de barras, cálculo automático de importes, emisión 
+  instantánea de comprobantes y validación automática de existencias.
+
+- Personal de Almacén / Encargados de Inventario:
+  Beneficio: Recepción y alta de mercadería ágil sin margen de error, monitoreo 
+  visual de lotes por vencer mediante semáforos de alerta y eliminación de 
+  conteos físicos ciegos.
+
+- Administradores y Gerencia:
+  Beneficio: Control total mediante auditoría y trazabilidad (saber quién hizo qué 
+  y cuándo), visualización de métricas en tiempo real (márgenes de ganancia, 
+  productos de mayor rotación) y reducción de mermas financieras.
+
+- Clientes Finales:
+  Beneficio: Mayor rapidez en el servicio, entrega de comprobantes claros y 
+  eliminación de cancelaciones de compra por desabastecimiento.
+
+
+4. DESCRIPCIÓN GENERAL DE LA SOLUCIÓN PROPUESTA
+--------------------------------------------------------------------------------
+TrackStore es una aplicación desarrollada en Python con arquitectura en capas 
+y persistencia en una base de datos relacional con soporte transaccional (ACID). 
+
+La solución abarca los siguientes módulos y capacidades:
+a) Módulo de Almacén y Control de Lotes:
+   Registro de mercadería clasificada por código de barras, categoría, lote y 
+   fecha de caducidad, priorizando automáticamente la salida del producto más 
+   próximo a caducar.
+b) Módulo de Punto de Venta (POS):
+   Interfaz intuitiva con soporte para escáneres de código de barras que captura 
+   los productos, valida stock disponible al instante y descuenta existencias 
+   de forma atómica.
+c) Módulo de Seguridad y Auditoría (RBAC):
+   Control de acceso basado en roles (Administrador, Almacenero, Cajero) con 
+   mecanismos de autenticación y un registro inmutable de actividades (logs de 
+   sistema: fecha, hora, usuario, acción y detalle previo/posterior).
+d) Módulo de Facturación y Pagos:
+   Generación de comprobantes de venta (Boletas/Facturas en formato digital/PDF) 
+   y registro detallado de métodos de pago (efectivo, transferencias, tarjetas).
+e) Módulo de Analítica y Reportería Gráfica:
+   Panel interactivo (dashboard) con gráficos de tendencias de venta, alertas de 
+   stock crítico, productos estancados y cálculo de promedios de ventas e ingresos.
+
+
+5. LISTADO DE OCHO (8) PROCESOS TRANSACCIONALES
+--------------------------------------------------------------------------------
+A diferencia de simples consultas, los procesos transaccionales garantizan que 
+las operaciones críticas sean atómicas, consistentes, aisladas y duraderas (ACID):
+
+1. Registro y Actualización de Clientes:
+   Creación y validación de perfiles de clientes (identificación tributaria/personal, 
+   datos de contacto), vinculándolos automáticamente a su historial de compras y 
+   facturación.
+
+2. Recepción y Alta de Mercadería por Lote (Entrada):
+   Ingreso de nuevos artículos mediante escaneo de código de barras, asociando 
+   número de lote, cantidad física adquirida, costo unitario y fecha de caducidad, 
+   impactando positivamente en el inventario general.
+
+3. Descuento Automático de Stock y Venta Concurrente (Salida POS):
+   Proceso transaccional donde, al concretar una compra, el sistema bloquea y 
+   descuenta las unidades exactas de los lotes correspondientes, bloqueando 
+   cualquier intento simultáneo de sobreventa.
+
+4. Aplicación de Lógica FEFO (First Expired, First Out) en Despacho:
+   Asignación automática de los lotes más próximos a vencer al momento de la venta 
+   o salida de almacén, asegurando la rotación óptima de la mercadería perecible.
+
+5. Emisión y Foliación de Comprobantes de Pago (Boleta / Factura):
+   Generación del comprobante con cálculo automatizado de subtotales, tributos/impuestos 
+   (IGV/IVA) y asignación correlativa e irrepetible de número de folio/serie.
+
+6. Registro y Liquidación de Pagos en Múltiples Modalidades:
+   Registro del importe cancelado especificando método de pago (efectivo, digital, 
+   tarjeta), cálculo de vuelto/cambio y conciliación de caja al cierre de turno.
+
+7. Ajuste de Inventario con Registro de Merma o Pérdida:
+   Transacción controlada (restringida a administradores) para dar de baja 
+   productos dañados o caducados, exigiendo un motivo justificativo y registrando 
+   el impacto en los libros de pérdidas.
+
+8. Registro Inmutable de Trazabilidad y Auditoría:
+   Grabación automática en base de datos de cada operación crítica (inserción, 
+   modificación o anulación), almacenando identificador de usuario, marca temporal 
+   y estado anterior vs. estado nuevo.
+
+
+6. JUSTIFICACIÓN DE LA VIABILIDAD DEL PROYECTO
+--------------------------------------------------------------------------------
+6.1 Viabilidad Técnica:
+- Lenguaje y Ecosistema: Python es un lenguaje maduro, con excelente soporte para 
+  la conexión a motores de base de datos relacionales mediante ORM (como SQLAlchemy), 
+  garantizando consultas seguras y protección contra inyecciones SQL.
+- Integración de Hardware: Los lectores de código de barras comerciales operan bajo 
+  el estándar USB HID (emulación de teclado), lo que permite una integración limpia, 
+  rápida y sin necesidad de controladores propietarios.
+- Rendimiento y Escalabilidad: Una base de datos estructurada con índices en 
+  códigos de barra y claves primarias soporta cientos de miles de registros sin 
+  degradación de velocidad, a diferencia del colapso que sufre Excel al crecer.
+
+6.2 Viabilidad Operativa:
+- La interfaz de usuario estará diseñada para un aprendizaje intuitivo, lo que 
+  minimiza la curva de capacitación del personal. 
+- La automatización de cálculos y escaneo erradica la resistencia al cambio, ya 
+  que el personal experimentará un alivio en la carga manual repetitiva.
+
+6.3 Viabilidad Económica:
+- Retorno de Inversión (ROI) directo: La inversión de desarrollo se amortiza al 
+  reducir a cero las pérdidas por vencimiento de productos no rotados y evitar 
+  descuadres de caja.
+- Uso de Tecnologías Open Source: Python y los gestores relacionales de código 
+  abierto (como PostgreSQL o MySQL) evitan el pago de costosas licencias de 
+  software de terceros.
+
+6.4 Viabilidad Temporal:
+- El alcance delimitado se enfoca en resolver los núcleos críticos del negocio 
+  (Stock, Lotes, Ventas, Auditoría y Reportes) dentro de los plazos académicos 
+  establecidos para un proyecto final, con fases claramente modulares de desarrollo, 
+  pruebas y despliegue.
+
+================================================================================
+                                FIN DEL DOCUMENTO
+================================================================================

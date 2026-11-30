@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.env
+.venv/
+respaldos/
+.DS_Store
+_inicio.log
+_diagnostico.txt

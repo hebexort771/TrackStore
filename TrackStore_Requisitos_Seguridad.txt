@@ -1,0 +1,154 @@
+================================================================================
+          TRACKSTORE: ESPECIFICACIÓN FORMAL DE REQUISITOS, REGLAS DE NEGOCIO
+                            Y ARQUITECTURA DE SEGURIDAD
+================================================================================
+Proyecto: TrackStore - Sistema de Gestión de Inventario, Lotes y Punto de Venta
+Documento Base: TrackStore_Documento_Proyecto.txt
+Tecnología Base: Python, Base de Datos Relacional (PostgreSQL/SQLite) con SQLAlchemy
+
+
+1. ANÁLISIS DE COHERENCIA ENTRE PROBLEMÁTICA Y PROCESOS DE NEGOCIO
+--------------------------------------------------------------------------------
+1.1 Evaluación de Cobertura:
+- Problema 1: Pérdidas económicas por productos vencidos
+  -> Proceso Cubierto: Proceso 4 (Despacho FEFO) y Proceso 7 (Ajuste por Mermas).
+  -> Coherencia: Óptima. Automatiza la salida del lote con menor vida útil.
+- Problema 2: Venta de productos agotados (sobreventa en horas pico)
+  -> Proceso Cubierto: Proceso 3 (Descuento Atómico y Control Concurrente).
+  -> Coherencia: Óptima. Aislamiento transaccional previene 'race conditions'.
+- Problema 3: Ineficiencia operativa y lentitud por registro manual en Excel
+  -> Proceso Cubierto: Proceso 2 (Entrada por Lotes) y Proceso 3 (Venta POS).
+  -> Coherencia: Óptima. Reemplaza la digitación por lectura de código de barras.
+- Problema 4: Carencia de auditoría y descontrol de quién modifica datos
+  -> Proceso Cubierto: Proceso 8 (Registro Inmutable de Trazabilidad y Logs).
+  -> Coherencia: Óptima. Registro forense append-only por cada transacción.
+- Problema 5: Ausencia de métricas y promedios para decisiones de compra
+  -> Proceso Cubierto: Proceso 5, Proceso 6 y Módulo Analítico.
+  -> Coherencia: Óptima. Se alimenta de datos normalizados y estructurados.
+
+1.2 Hallazgos y Ajustes de Alcance (Requisitos Pendientes vs. Redundancias):
+- Redundancia aparente resuelta: El Proceso 4 (FEFO) no es un flujo aislado, sino
+  la regla de negocio medular integrada dentro del Proceso 3 (Venta).
+- Requisito Complementario Incorporado: Para garantizar la fiabilidad del Proceso 6
+  (Registro de Pagos), se formaliza el subproceso transaccional de "Apertura y Cierre
+  de Caja (Arqueo de Turno)", asegurando control estricto del efectivo físico.
+
+
+2. REQUISITOS FUNCIONALES (RF)
+--------------------------------------------------------------------------------
+[RF-01] Control de Acceso y Gestión de Identidades:
+- El sistema debe autenticar usuarios mediante identificador y contraseña cifrada.
+- Debe soportar Control de Acceso Basado en Roles (RBAC): Administrador, Almacenero y Cajero.
+
+[RF-02] Catálogo Maestro de Productos:
+- Debe permitir dar de alta, consultar, modificar y deshabilitar lógicamente productos.
+- Atributos obligatorios: Código de barras (EAN-13/Code128), SKU interno, nombre,
+  descripción, categoría, precio unitario de venta y umbral de stock mínimo.
+
+[RF-03] Recepción y Trazabilidad por Lotes (Entradas de Stock):
+- Debe registrar la recepción de mercadería vinculada a un producto existente.
+- Atributos por lote: Código de lote del fabricante, fecha de fabricación, fecha de 
+  vencimiento, cantidad ingresada y costo unitario de adquisición.
+
+[RF-04] Algoritmo de Asignación FEFO (First Expired, First Out):
+- Al momento de seleccionar un producto para la venta, el sistema debe seleccionar 
+  automáticamente las unidades del lote cuya fecha de caducidad sea la más próxima.
+- Debe contemplar partición de despacho si una línea de venta requiere unidades de más de un lote.
+
+[RF-05] Punto de Venta (POS) y Venta Concurrente:
+- Debe soportar el escaneo rápido de artículos mediante lector de código de barras.
+- Debe calcular en tiempo real los subtotales, impuestos aplicables (IGV/IVA) y el total.
+- Debe validar la existencia de existencias antes del commit transaccional para evitar sobreventas.
+
+[RF-06] Emisión y Foliación de Comprobantes de Pago:
+- Debe generar comprobantes de pago (Boletas y Facturas comerciales).
+- Debe asignar numeración correlativa e irrepetible estructurada por serie y número.
+- Debe posibilitar la impresión en formato ticket térmico o exportación a PDF.
+
+[RF-07] Gestión de Cobros, Pagos y Cuadre de Caja:
+- Debe permitir cobros en efectivo, tarjeta de débito/crédito y transferencias digitales.
+- Debe calcular el cambio/vuelto de forma inmediata en pagos en efectivo.
+- Debe gestionar el ciclo de caja: Apertura de turno con monto base, arqueo ciego y cierre de turno.
+
+[RF-08] Gestión de Mermas y Ajustes de Inventario:
+- Debe permitir el descarte de stock por caducidad, rotura o merma física.
+- Requiere justificación documentada y aprobación exclusiva por parte de un Administrador.
+
+[RF-09] Bitácora de Auditoría Forense:
+- Debe registrar de forma autónoma cada evento de inserción, actualización o baja lógica.
+- Campos mínimos: ID de usuario, marca de tiempo, dirección IP o terminal, tabla/módulo afectado,
+  valor anterior y valor nuevo.
+
+[RF-10] Dashboard Estadístico y Analítica de Negocio:
+- Panel con indicadores clave: Ventas diarias/mensuales, ticket promedio y margen bruto estimado.
+- Reporte gráfico de productos de alta rotación (Top Ventas) y productos estancados.
+- Semáforo de caducidad: Alerta visual de lotes vigentes (verde), por vencer (amarillo) y vencidos (rojo).
+
+
+3. REQUISITOS NO FUNCIONALES (RNF)
+--------------------------------------------------------------------------------
+[RNF-01] Rendimiento y Tiempo de Respuesta:
+- El tiempo de respuesta para la consulta de productos por código de barras debe ser inferior a 
+  200 milisegundos en condiciones operativas normales con bases de datos de más de 100,000 registros.
+
+[RNF-02] Concurrencia e Integridad Transaccional:
+- El motor de base de datos debe operar bajo el estándar ACID (Atomicidad, Consistencia, Aislamiento, 
+  Durabilidad) para garantizar que las transacciones simultáneas no originen condiciones de carrera.
+
+[RNF-03] Disponibilidad y Recuperación de Desastres:
+- El sistema debe incorporar rutinas de respaldo (backup) programadas de la base de datos sin requerir
+  detener las operaciones de venta.
+
+[RNF-04] Usabilidad y Ergonomía en Punto de Venta:
+- La interfaz POS debe estar optimizada para operarse completamente a través de atajos de teclado
+  y escáner de códigos de barras, prescindiendo del uso obligatorio del mouse para agilizar colas.
+
+[RNF-05] Mantenibilidad y Arquitectura de Software:
+- El código en Python debe seguir una arquitectura modular por capas (Capa de Presentación, Capa de
+  Servicios/Lógica de Negocio y Capa de Persistencia mediante SQLAlchemy ORM).
+
+[RNF-06] Portabilidad de Entorno:
+- La aplicación debe ser compatible para su despliegue tanto en sistemas operativos Windows 10/11
+  como en distribuciones Linux estándar.
+
+
+4. REGLAS DE NEGOCIO (RN)
+--------------------------------------------------------------------------------
+- RN-01 (Inviolabilidad de Stock Negativo): Ninguna salida de almacén (sea venta o ajuste) puede
+  conducir a un saldo de existencias menor a cero (0).
+- RN-02 (Prioridad Algorítmica FEFO): El sistema selecciona automáticamente el lote con fecha de
+  vencimiento más cercana. La alteración manual de esta regla requiere credenciales de Administrador.
+- RN-03 (Bloqueo de Mercadería Vencida): Todo lote cuya fecha de caducidad sea igual o anterior a la
+  fecha actual del sistema queda automáticamente inhabilitado para su venta en caja.
+- RN-04 (Inmutabilidad de Comprobantes Emitidos): Queda terminantemente prohibido modificar o eliminar
+  físicamente un comprobante de pago emitido. Las rectificaciones se tramitan mediante notas de anulación.
+- RN-05 (Conciliación Obligatoria de Turno): Ningún usuario con rol Cajero puede cerrar su sesión de venta
+  sin declarar el arqueo físico de efectivo para generar el reporte de descuadre correspondiente.
+
+
+5. CONDICIONES MÍNIMAS DE CIBERSEGURIDAD Y PROTECCIÓN DE DATOS
+--------------------------------------------------------------------------------
+5.1 Autenticación y Criptografía:
+- Hashing de contraseñas: Queda prohibido el almacenamiento de contraseñas en texto plano. Se exige el
+  uso de algoritmos de derivación de claves con salt criptográfico (bcrypt o Argon2id).
+- Cierre automático de sesión: La estación de trabajo bloqueará la interfaz tras 15 minutos continuos de
+  inactividad para evitar suplantaciones en cajas desatendidas.
+
+5.2 Principio de Mínimo Privilegio (RBAC):
+- Cajero: Habilitado para consultar catálogo, aperturar/cerrar su turno de caja, registrar ventas y cobrar.
+  Inhabilitado para anular comprobantes emitidos, modificar precios o alterar inventario.
+- Almacenero: Habilitado para recepcionar mercadería, dar de alta lotes y gestionar ubicaciones.
+  Inhabilitado para ver ingresos de caja y cobrar.
+- Administrador: Acceso completo a métricas, autorizaciones especiales, bajas por merma y auditoría.
+
+5.3 Protección frente a Vulnerabilidades Comunes:
+- Prevención de SQL Injection (SQLi): Mitigación total mediante el empleo de ORM (SQLAlchemy) y consultas
+  estrictamente parametrizadas, evitando la interpolación de texto en sentencias SQL.
+- Conexión restringida a la Base de Datos: La aplicación interactúa mediante un usuario de base de datos
+  sin permisos de administración del motor (sin privilegios de DROP DATABASE o SUPERUSER).
+- Inmutabilidad de Bitácoras de Auditoría: La tabla de logs de auditoría contará con directivas que impidan
+  instrucciones UPDATE y DELETE, garantizando validez probatoria ante auditorías internas.
+
+================================================================================
+                                FIN DE ESPECIFICACIÓN
+================================================================================
