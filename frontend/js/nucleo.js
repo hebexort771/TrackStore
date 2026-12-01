@@ -94,7 +94,7 @@ function aviso(mensaje, tipo = '') {
   el.className = 'aviso ' + tipo;
   el.textContent = mensaje;
   $('#avisos').appendChild(el);
-  setTimeout(() => el.remove(), tipo === 'error' ? 6000 : 3500);
+  setTimeout(() => Movimiento.retirarAviso(el), tipo === 'error' ? 6000 : 3500);
 }
 function avisoError(e) { if (!(e instanceof ErrorApi && e.estado === 401)) aviso(e.message || String(e), 'error'); }
 
@@ -112,6 +112,7 @@ function abrirModal(titulo, html, { ancho = false, alCerrar = null } = {}) {
 }
 function cerrarModal() {
   if ($('#capa-modal').hidden) return;
+  Movimiento.salidaModal($('#capa-modal'));
   $('#capa-modal').hidden = true;
   $('#modal-cuerpo').innerHTML = '';
   const fn = alCerrarModal;
@@ -291,9 +292,9 @@ function imprimirTicket(t) {
   window.print();
 }
 
-function mostrarTicket(t, { alCerrar = null, tituloExtra = '' } = {}) {
+function mostrarTicket(t, { alCerrar = null, tituloExtra = '', imprimiendo = false } = {}) {
   const cuerpo = abrirModal(`Ticket ${t.numero_ticket}${tituloExtra}`, `
-    <div class="vista-ticket">${htmlTicket(t)}</div>
+    <div class="vista-ticket${imprimiendo ? ' imprimiendo' : ''}"><div class="papel">${htmlTicket(t)}</div></div>
     <div class="acciones-form">
       <button type="button" class="btn" data-cerrar-modal>Cerrar <span class="tecla">Esc</span></button>
       <button type="button" class="btn btn-primario" data-imprimir autofocus>Imprimir <span class="tecla">Enter</span></button>
@@ -312,6 +313,6 @@ setInterval(async () => {
     try { await api('POST', '/sesion/cerrar', undefined, { sinRedireccion: true }); } catch { /* ya expirada */ }
     TS.usuario = null;
     cerrarModal();
-    mostrarLogin('Sesión cerrada por 15 minutos de inactividad.');
+    mostrarLogin('Sesión cerrada por 15 minutos de inactividad.', { cerrando: true });
   }
 }, 30000);

@@ -170,7 +170,12 @@ function renderCarrito() {
       <tbody>${filas}</tbody></table></div>`
     : '<div class="vacio">Escanee un producto para comenzar la venta.</div>';
   const { totalC, baseC, igvC } = totalesCarrito();
-  $('#pos-total').textContent = soles(deCentimos(totalC));
+  if (POS.resaltar) {
+    const fila = $(`#carrito tr[data-i="${POS.resaltar.i}"]`);
+    if (fila) fila.classList.add(POS.resaltar.nueva ? 'recien' : 'sumada');
+    POS.resaltar = null;
+  }
+  Movimiento.animarMonto($('#pos-total'), totalC);
   $('#pos-desglose').innerHTML = `<span>Op. gravada</span><span>${soles(deCentimos(baseC))}</span>
     <span>IGV (18%)</span><span>${soles(deCentimos(igvC))}</span>
     <span>Artículos</span><span>${POS.carrito.reduce((s, i) => s + i.cantidad, 0)}</span>`;
@@ -200,8 +205,8 @@ async function agregarProducto(producto, cantidad = 1) {
     return;
   }
   const i = POS.carrito.findIndex(it => it.producto.id === producto.id && !it.lote_id);
-  if (i >= 0) { POS.carrito[i].cantidad += cantidad; POS.sel = i; }
-  else { POS.carrito.push({ producto, cantidad, lote_id: null }); POS.sel = POS.carrito.length - 1; }
+  if (i >= 0) { POS.carrito[i].cantidad += cantidad; POS.sel = i; POS.resaltar = { i, nueva: false }; }
+  else { POS.carrito.push({ producto, cantidad, lote_id: null }); POS.sel = POS.carrito.length - 1; POS.resaltar = { i: POS.sel, nueva: true }; }
   renderCarrito();
 }
 
@@ -373,7 +378,7 @@ function dialogoCobro() {
       $('#pos-tickets').textContent = POS.turno.tickets_emitidos;
       const vuelto = ticket.pagos.reduce((s, p) => s + Number(p.monto_vuelto), 0);
       aviso(`Venta ${ticket.numero_ticket} registrada${vuelto ? ' · Vuelto ' + soles(vuelto) : ''}.`, 'exito');
-      mostrarTicket(ticket, { alCerrar: () => $('#escaner') && $('#escaner').focus() });
+      mostrarTicket(ticket, { imprimiendo: true, alCerrar: () => $('#escaner') && $('#escaner').focus() });
     } catch (ex) {
       boton.disabled = false;
       if (ex.estado === 401) return;

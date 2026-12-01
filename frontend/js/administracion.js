@@ -256,7 +256,7 @@ function graficoBarras(datos) {
   const barras = datos.map((d, i) => {
     const x = M.l + i * ancho + ancho * .15, h = (H - M.b) - y(Number(d.total));
     const et = (i % Math.ceil(datos.length / 10) === 0) ? `<text x="${x + ancho * .35}" y="${H - 10}" text-anchor="middle">${esc(fecha(d.fecha).slice(0, 5))}</text>` : '';
-    return `<rect class="barra" x="${x}" y="${y(Number(d.total))}" width="${ancho * .7}" height="${Math.max(0, h)}" rx="2">
+    return `<rect class="barra" style="--i:${i}" x="${x}" y="${y(Number(d.total))}" width="${ancho * .7}" height="${Math.max(0, h)}" rx="2">
       <title>${esc(fecha(d.fecha))}: ${esc(soles(d.total))} · ${d.tickets} ticket(s)</title></rect>${et}`;
   }).join('');
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Ventas por día">${marcas}${barras}</svg>`;
@@ -300,6 +300,7 @@ async function vistaDashboard(raiz) {
         <p class="suave" style="margin-top:0">Requieren conciliación manual (RN-12.5).</p>
         ${lista(d.anulaciones_post_cierre, a => `<li><span class="mono">${esc(a.numero_ticket)}</span><span>${soles(a.monto_total)} · ${fechaHora(a.fecha_hora_anulacion)}</span></li>`, 'Ninguna.')}</div>
     </div>`;
+  Movimiento.contar(raiz, '.kpi strong, .semaforo strong');
   delegar(raiz, {
     respaldo: async (_, b) => {
       b.disabled = true;

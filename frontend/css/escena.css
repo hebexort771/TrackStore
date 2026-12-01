@@ -1,0 +1,185 @@
+/* TrackStore — escena de inicio de sesión: fachada de la bodega con cortina metálica enrollable.
+   Variables que mueve cortina.js: --p (apertura 0–1), --luz (fluorescentes 0–1), --on (cada tubo), --grano. */
+
+.escena {
+  --p: 0; --luz: 0;
+  --grano: linear-gradient(transparent, transparent);
+  --resorte: linear(0, 0.0238, 0.0833, 0.1641, 0.2555, 0.3499, 0.4421, 0.5288, 0.6078, 0.6782, 0.7397, 0.7925, 0.8371, 0.8743, 0.9047, 0.9294, 0.949, 0.9645, 0.9764, 0.9854, 0.9921, 0.9969, 1.0003, 1.0026, 1.004, 1.0047, 1.005, 1.005, 1.0047, 1.0044, 1.0039, 1.0034, 1.003, 1.0025, 1.0021, 1.0017, 1);
+  height: 100vh; height: 100dvh; min-height: 520px;
+  display: grid; grid-template-rows: auto 1fr auto;
+  background: var(--grano), linear-gradient(180deg, #101A19 0%, #0B1312 60%, #090F0E 100%);
+  background-size: 180px 180px, auto;
+  overflow: hidden; user-select: none; -webkit-user-select: none;
+  color: #DDE8E4;
+}
+
+/* ---------------------------------------------------------------- letrero */
+.letrero {
+  height: clamp(58px, 9vh, 84px); display: grid; place-items: center; position: relative;
+  border-bottom: 1px solid rgba(255, 255, 255, .04);
+}
+.letrero .marca { gap: .8rem; }
+.letrero .marca-logo { width: 34px; height: 34px; opacity: .55; transition: opacity 1.4s ease; }
+.letrero .marca-nombre {
+  font-size: clamp(1.4rem, 2.6vw, 1.95rem); color: #7D6C4C; letter-spacing: .01em;
+  transition: color 1.4s ease, text-shadow 1.4s ease;
+}
+.escena.iluminada .letrero .marca-logo { opacity: 1; }
+.escena.iluminada .letrero .marca-nombre { color: #EBCF92; text-shadow: 0 0 22px rgba(233, 196, 120, .38), 0 1px 0 rgba(0, 0, 0, .6); }
+
+/* ---------------------------------------------------------------- vano de la puerta */
+.vano {
+  position: relative; overflow: hidden; margin: 0 clamp(12px, 3.2vw, 52px);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .6), 0 0 0 7px #151E1D, 0 0 0 8px rgba(255, 255, 255, .04);
+  border-radius: 2px;
+}
+.tambor {
+  position: absolute; z-index: 4; top: 0; left: -2px; right: -2px; height: clamp(22px, 3.4vh, 34px);
+  background: var(--grano), linear-gradient(180deg, #57605D 0%, #3A4240 40%, #262D2B 82%, #161B1A 100%);
+  background-size: 180px 180px, auto;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .14);
+}
+
+/* ---------------------------------------------------------------- interior de la tienda */
+.interior { position: absolute; inset: 0; background: #6E695E; overflow: hidden; transform-origin: 50% 55%; }
+.interior::before {               /* piso de la tienda */
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 13%; z-index: 1;
+  background: linear-gradient(180deg, #57534A 0%, #3E3B35 45%, #2A2824 100%);
+  box-shadow: 0 -1px 0 rgba(255, 255, 255, .08), inset 0 18px 30px -18px rgba(0, 0, 0, .6);
+}
+.estantes { position: absolute; inset: 9% 0 12% 0; filter: blur(1.1px) saturate(.92); transform: scale(1.02); }
+.estantes svg { width: 100%; height: 100%; display: block; }
+.tubos { position: absolute; z-index: 2; top: 5.5%; left: 9%; right: 9%; display: flex; justify-content: space-between; }
+.tubos i {
+  --on: 0; position: relative; width: 23%; height: 7px; border-radius: 4px; background: #3F4441;
+  box-shadow: 0 2px 0 #1A1D1C;
+}
+.tubos i::after {
+  content: ""; position: absolute; inset: -1px 0; border-radius: inherit; background: #F6FAF1; opacity: var(--on);
+  box-shadow: 0 0 8px 2px rgba(244, 250, 236, .95), 0 0 46px 14px rgba(238, 244, 222, .32), 0 26px 90px 40px rgba(255, 236, 196, .10);
+}
+.haces {                          /* luz que baja de cada tubo */
+  position: absolute; inset: 0; z-index: 1; pointer-events: none; mix-blend-mode: screen;
+  background:
+    radial-gradient(28% 60% at 20% 4%, rgba(255, 240, 210, .30), transparent 70%),
+    radial-gradient(28% 60% at 50% 4%, rgba(255, 240, 210, .30), transparent 70%),
+    radial-gradient(28% 60% at 80% 4%, rgba(255, 240, 210, .30), transparent 70%);
+  opacity: calc(var(--luz) * .9);
+}
+.oscuridad { position: absolute; inset: 0; z-index: 1; background: #020504; opacity: calc(1 - var(--luz) * .86); pointer-events: none; }
+.polvo { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; pointer-events: none; }
+
+/* ---------------------------------------------------------------- panel de acceso (vidrio) */
+.panel-login {
+  position: absolute; z-index: 3; inset: 0 clamp(1rem, 7vw, 7.5rem) 0 auto; margin: auto 0; height: fit-content;
+  width: min(410px, calc(100% - 2rem)); padding: 2.1rem 2.1rem 2rem; border-radius: 20px;
+  background: rgba(248, 251, 250, .8);
+  -webkit-backdrop-filter: blur(22px) saturate(1.5); backdrop-filter: blur(22px) saturate(1.5);
+  border: 1px solid rgba(255, 255, 255, .6);
+  box-shadow: 0 40px 90px rgba(0, 0, 0, .5), 0 2px 6px rgba(0, 0, 0, .18), inset 0 1px 0 rgba(255, 255, 255, .8);
+  color: var(--texto); user-select: text; -webkit-user-select: text;
+  opacity: 0; transform: translateY(22px) scale(.975); filter: blur(8px); visibility: hidden;
+  transition: opacity .35s ease, transform .5s ease, filter .35s ease, visibility 0s .5s;
+}
+.escena.con-panel .panel-login {
+  opacity: 1; transform: none; filter: none; visibility: visible;
+  transition: opacity .55s ease, transform .9s var(--resorte), filter .6s ease, visibility 0s;
+}
+.panel-login .tarjeta-login { width: auto; }
+.panel-login h1 { font-size: 2.05rem; margin-bottom: .35rem; color: var(--botella); }
+.panel-login .tarjeta-login > p { margin-bottom: 1.5rem; }
+.panel-login input { background: rgba(255, 255, 255, .86); }
+.panel-login .campo, .panel-login .btn { opacity: 0; transform: translateY(10px); transition: opacity .3s, transform .3s; }
+.escena.con-panel .panel-login .campo, .escena.con-panel .panel-login .btn {
+  opacity: 1; transform: none; transition: opacity .5s ease, transform .8s var(--resorte);
+}
+.escena.con-panel .panel-login .campo:nth-of-type(2) { transition-delay: .08s; }
+.escena.con-panel .panel-login .campo:nth-of-type(3) { transition-delay: .14s; }
+.escena.con-panel .panel-login .btn { transition-delay: .2s; }
+.panel-login.sacudida { animation: sacudida .5s cubic-bezier(.36, .07, .19, .97); }
+@keyframes sacudida {
+  0%, 100% { translate: 0; } 12% { translate: -11px; } 26% { translate: 9px; } 40% { translate: -7px; }
+  54% { translate: 5px; } 68% { translate: -3px; } 82% { translate: 1.5px; }
+}
+
+/* ---------------------------------------------------------------- cortina */
+.cortina {
+  position: absolute; inset: 0; z-index: 3; will-change: transform; touch-action: none; cursor: grab;
+  box-shadow: 0 18px 30px rgba(0, 0, 0, .55);
+}
+.cortina:active { cursor: grabbing; }
+.escena[data-estado="abierta"] .cortina { visibility: hidden; pointer-events: none; }
+.cortina-metal {
+  position: absolute; inset: 0;
+  background:
+    var(--grano),
+    linear-gradient(90deg, rgba(0, 0, 0, .42), transparent 9%, transparent 91%, rgba(0, 0, 0, .42)),
+    radial-gradient(90% 70% at 22% -8%, rgba(208, 224, 218, .20), transparent 62%),
+    linear-gradient(180deg, transparent 55%, rgba(0, 0, 0, .35)),
+    repeating-linear-gradient(180deg,
+      #5A6360 0px, #737D79 2px, #5E6764 6px, #4B5351 12px, #3A4240 17px, #232927 20px, #161A19 21px, #5A6360 22px);
+  background-size: 180px 180px, auto, auto, auto, auto;
+}
+.cortina-zocalo {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 48px; display: grid; place-items: center;
+  background: var(--grano), linear-gradient(180deg, #6A7370 0%, #4A5250 18%, #353C3A 70%, #1E2322 100%);
+  background-size: 180px 180px, auto;
+  border-top: 1px solid rgba(0, 0, 0, .6); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16);
+}
+.manija { background: none; border: 0; padding: 12px 18px; cursor: inherit; border-radius: 10px; }
+.manija span {
+  display: block; position: relative; width: 116px; height: 12px; border-radius: 6px; overflow: hidden;
+  background: linear-gradient(180deg, #F3DCA4 0%, #CFA34B 42%, #9A7428 78%, #6E521C 100%);
+  box-shadow: 0 4px 5px rgba(0, 0, 0, .55), 0 0 0 1px rgba(60, 40, 10, .5), inset 0 1px 0 rgba(255, 255, 255, .65);
+}
+.manija span::after {             /* destello que recorre el latón */
+  content: ""; position: absolute; inset: 0; width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(255, 250, 230, .9), transparent);
+  transform: translateX(-120%);
+}
+.manija:focus-visible { outline: 2px solid #E8C77F; outline-offset: 3px; }
+
+/* ---------------------------------------------------------------- vereda e indicación */
+.vereda {
+  position: relative; height: clamp(58px, 10vh, 96px); display: grid; place-items: center;
+  background: var(--grano), linear-gradient(180deg, #232826 0%, #171B1A 100%);
+  background-size: 180px 180px, auto;
+}
+.vereda::before {                 /* la luz de la tienda se derrama sobre la vereda */
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(60% 120% at 50% 0%, rgba(255, 232, 186, .28), transparent 70%);
+  opacity: calc(var(--luz) * var(--p));
+}
+.indicacion {
+  position: relative; display: flex; align-items: center; gap: .55rem; font-size: .92rem; color: #A9BDB7;
+  cursor: pointer; transition: opacity .4s ease, transform .4s ease;
+}
+.indicacion svg { width: 18px; height: 18px; color: #E1BE77; }
+.escena:not([data-estado="cerrada"]) .indicacion { opacity: 0; transform: translateY(6px); pointer-events: none; }
+
+/* ---------------------------------------------------------------- momentos */
+.escena.golpe { animation: golpe .32s cubic-bezier(.2, .7, .3, 1); }
+@keyframes golpe { 0% { transform: none; } 22% { transform: translateY(var(--golpe, 2px)); } 55% { transform: translateY(calc(var(--golpe, 2px) * -.35)); } 100% { transform: none; } }
+.escena.llegando { animation: llegar .38s ease-out; }
+@keyframes llegar { from { opacity: 0; } to { opacity: 1; } }
+.escena.entrando .panel-login { opacity: 0; transform: scale(.965); transition: opacity .3s ease, transform .4s ease; }
+.escena.entrando .interior { transform: scale(1.07); opacity: 0; transition: transform .45s cubic-bezier(.3, 0, .2, 1), opacity .42s ease .02s; }
+.escena.entrando .letrero, .escena.entrando .vereda, .escena.entrando .tambor { opacity: 0; transition: opacity .35s ease; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .escena[data-estado="cerrada"]:not(.tocada) .manija span::after { animation: destello 4.2s ease-in-out 1.2s infinite; }
+  .escena[data-estado="cerrada"]:not(.tocada) .indicacion svg { animation: flotar 1.8s ease-in-out infinite; }
+}
+@keyframes destello { 0%, 72% { transform: translateX(-120%); } 100% { transform: translateX(300%); } }
+@keyframes flotar { 0%, 100% { transform: translateY(1px); } 50% { transform: translateY(-3px); } }
+
+/* ---------------------------------------------------------------- celular */
+@media (max-width: 760px) {
+  .panel-login { inset: 0 1rem; width: auto; padding: 1.6rem 1.4rem; }
+  .tubos { left: 5%; right: 5%; }
+  .estantes { inset: 9% -30% 12% -30%; }
+}
+@media (max-height: 640px) {
+  .panel-login { padding: 1.3rem 1.5rem; }
+  .panel-login .tarjeta-login > p { margin-bottom: .9rem; }
+}
