@@ -163,8 +163,8 @@
 .escena.llegando { animation: llegar .38s ease-out; }
 @keyframes llegar { from { opacity: 0; } to { opacity: 1; } }
 .escena.entrando .panel-login { opacity: 0; transform: scale(.965); transition: opacity .3s ease, transform .4s ease; }
-.escena.entrando .interior { transform: scale(1.07); opacity: 0; transition: transform .45s cubic-bezier(.3, 0, .2, 1), opacity .42s ease .02s; }
-.escena.entrando .letrero, .escena.entrando .vereda, .escena.entrando .tambor { opacity: 0; transition: opacity .35s ease; }
+.escena.entrando { opacity: 0; transition: opacity .42s ease .04s; }
+.escena.entrando .interior { transform: scale(1.07); transition: transform .5s cubic-bezier(.3, 0, .2, 1); }
 
 @media (prefers-reduced-motion: no-preference) {
   .escena[data-estado="cerrada"]:not(.tocada) .manija span::after { animation: destello 4.2s ease-in-out 1.2s infinite; }
