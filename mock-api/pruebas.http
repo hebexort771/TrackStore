@@ -6,7 +6,7 @@
 POST {{base}}/sesion/iniciar
 Content-Type: application/json
 
-{ "usuario": "cajero1", "contrasena": "TrackStore2026!" }
+{ "usuario": "cajero1", "contrasena": "{{$processEnv TS_CLAVE_DEMO}}" }
 
 ### 2. Buscar producto por código de barras (RNF-01)
 GET {{base}}/productos/codigo_barras/7751271012345
@@ -43,7 +43,7 @@ Content-Type: application/json
 POST {{base}}/sesion/iniciar
 Content-Type: application/json
 
-{ "usuario": "admin", "contrasena": "TrackStore2026!" }
+{ "usuario": "admin", "contrasena": "{{$processEnv TS_CLAVE_DEMO}}" }
 
 ### 8. Anular venta (≤ 10 días) (RF-12)
 POST {{base}}/ventas/1/anular

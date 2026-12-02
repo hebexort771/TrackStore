@@ -1,6 +1,6 @@
 -- =============================================================================
 -- TrackStore — Datos iniciales (seed)
--- Usuarios de demostración — contraseña de todos: TrackStore2026!
+-- Usuarios de demostración (la contraseña de demostración está en el README; solo para uso local)
 -- ¡CÁMBIELAS desde "Mi perfil" antes de usar el sistema en producción!
 -- =============================================================================
 
@@ -11,7 +11,7 @@ INSERT INTO rol (nombre, descripcion) VALUES
     ('almacenero',    'Operador de stock: catálogo, categorías y recepción de lotes'),
     ('cajero',        'Operador de venta: turnos de caja, POS, cobros y clientes');
 
--- bcrypt, coste 12 (RNF-07). Contraseña: TrackStore2026!
+-- bcrypt, coste 12 (RNF-07). Solo se guarda el hash.
 INSERT INTO usuario (rol_id, username, email, password_hash, nombre_completo) VALUES
     ((SELECT id FROM rol WHERE nombre = 'administrador'), 'admin',     'admin@trackstore.local',
      '$2b$12$wDHJGXu15zFE2aH4CNrC6e1a6TnvwscnY.TKWnRQE0J8l2hk3YeRu', 'Administrador General'),

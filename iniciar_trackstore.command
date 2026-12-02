@@ -48,7 +48,7 @@ if curl -fsS http://localhost:8000/api/salud >/dev/null 2>&1; then
   echo "[LISTO] TrackStore funcionando:"
   echo "        En esta Mac:        http://localhost:8000"
   [ -n "$IP" ] && echo "        Desde otra PC/tablet: http://$IP:8000"
-  echo "        Usuarios: admin / cajero1 / almacen1 — contraseña inicial TrackStore2026!"
+  echo "        Usuarios: admin / cajero1 / almacen1 — contraseña de demostración: ver README"
   open "http://localhost:8000"
   echo "=== FIN OK ==="
 else

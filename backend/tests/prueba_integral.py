@@ -1,6 +1,6 @@
 """Prueba integral de TrackStore contra un servidor en ejecución y una BD recién sembrada.
 
-Uso:  BASE_URL=http://localhost:8000 python tests/prueba_integral.py
+Uso:  TS_CLAVE_DEMO=<contraseña de los usuarios de seed.sql> BASE_URL=http://localhost:8000 python tests/prueba_integral.py
 Opcional: PG_SUPERUSUARIO_DSN=postgresql://postgres@localhost/trackstore  (prueba del plazo de 10 días)
 Verifica RF-01, RF-02, RF-05 a RF-13, RNF-08 y RNF-10.
 """
@@ -12,7 +12,9 @@ from datetime import date, timedelta
 import httpx
 
 BASE = os.getenv("BASE_URL", "http://localhost:8000") + "/api"
-CLAVE = "TrackStore2026!"
+CLAVE = os.environ.get("TS_CLAVE_DEMO")
+if not CLAVE:
+    sys.exit("Defina TS_CLAVE_DEMO con la contraseña de demostración de seed.sql (ver README).")
 fallos = 0
 
 
