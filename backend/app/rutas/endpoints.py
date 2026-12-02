@@ -9,7 +9,7 @@ from fastapi import APIRouter, Depends, Query, Request, Response
 from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
-from ..config import MINUTOS_INACTIVIDAD, NOMBRE_COOKIE, COOKIE_SEGURA
+from ..config import MINUTOS_INACTIVIDAD, NOMBRE_COOKIE, MARCA_SESION, COOKIE_SEGURA
 from ..db import obtener_db
 from ..esquemas import (AnulacionEntrada, CajaEntrada, CambioContrasena, CambioEstado, CategoriaEntrada,
                         ClienteEntrada, LoginEntrada, LoteCrear, LoteEditar, MermaEntrada, ProductoEntrada,
@@ -38,6 +38,8 @@ def _perfil(actor_usuario) -> dict:
 def sesion_iniciar(datos: LoginEntrada, request: Request, response: Response, db: Session = Db):
     token, usuario = iniciar_sesion(db, datos.usuario, datos.contrasena, ip_cliente(request))
     response.set_cookie(NOMBRE_COOKIE, token, httponly=True, samesite="strict", secure=COOKIE_SEGURA, path="/")
+    # Marca sin secretos para que el frontend sepa si vale la pena consultar /sesion/yo (DEF-04)
+    response.set_cookie(MARCA_SESION, "1", httponly=False, samesite="strict", secure=COOKIE_SEGURA, path="/")
     return _perfil(usuario)
 
 
@@ -45,6 +47,7 @@ def sesion_iniciar(datos: LoginEntrada, request: Request, response: Response, db
 def sesion_cerrar(response: Response, actor: Actor = Depends(actor_actual), db: Session = Db):
     cerrar_sesion(db, actor)
     response.delete_cookie(NOMBRE_COOKIE, path="/")
+    response.delete_cookie(MARCA_SESION, path="/")
     return {"mensaje": "Sesión cerrada."}
 
 

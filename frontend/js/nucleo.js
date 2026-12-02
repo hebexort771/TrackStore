@@ -69,6 +69,7 @@ async function api(metodo, ruta, cuerpo, opciones = {}) {
     let detalle = 'Su sesión expiró. Inicie sesión nuevamente.';
     try { detalle = (await resp.json()).detail || detalle; } catch { /* sin cuerpo */ }
     TS.usuario = null;
+    document.cookie = 'trackstore_activa=; Max-Age=0; path=/';
     cerrarModal();
     mostrarLogin(detalle);
     throw new ErrorApi(401, detalle);

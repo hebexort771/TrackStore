@@ -131,11 +131,14 @@ document.addEventListener('click', e => {
 });
 
 (async function iniciar() {
+  // Sin la marca de sesión no se consulta al servidor: evita un 401 innecesario en la consola (DEF-04)
+  if (!document.cookie.split('; ').includes('trackstore_activa=1')) { mostrarLogin(); return; }
   try {
     TS.usuario = await api('GET', '/sesion/yo', undefined, { sinRedireccion: true });
     montarLayout();
     irA(location.hash.slice(2) || INICIO_POR_ROL[TS.usuario.rol], true);
   } catch {
+    document.cookie = 'trackstore_activa=; Max-Age=0; path=/';
     mostrarLogin();
   }
 })();

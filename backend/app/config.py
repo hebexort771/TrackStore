@@ -28,6 +28,7 @@ BCRYPT_COSTE = max(12, int(os.getenv("BCRYPT_COSTE", "12")))
 # En red local sin HTTPS debe ser false; con HTTPS (proxy inverso) poner true.
 COOKIE_SEGURA = os.getenv("COOKIE_SEGURA", "false").lower() == "true"
 NOMBRE_COOKIE = "trackstore_sesion"
+MARCA_SESION = "trackstore_activa"   # cookie visible para JS, sin datos: solo indica que hay sesión
 
 SERIE_TICKET = os.getenv("SERIE_TICKET", "TCK")
 
