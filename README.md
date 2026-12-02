@@ -40,13 +40,50 @@ docker compose up -d --build    # la primera vez tarda unos minutos
 
 Abra **http://localhost:8000** (desde otra PC o tablet de la red: `http://IP-DEL-SERVIDOR:8000`).
 
-| Usuario | Rol | Contraseña inicial |
-| :--- | :--- | :--- |
-| `admin` | Administrador | `TrackStore2026!` |
-| `almacen1` | Almacenero | `TrackStore2026!` |
-| `cajero1`, `cajero2` | Cajero | `TrackStore2026!` |
+**Usuarios de prueba por rol** (creados por `database/seed.sql`):
 
-> Cambie las contraseñas en **Mi perfil** antes de usarlo en el negocio. Detalles de red, respaldos, ejecución sin Docker y seguridad: [`docs/INFRAESTRUCTURA.md`](docs/INFRAESTRUCTURA.md).
+| Usuario | Rol | Qué puede hacer |
+| :--- | :--- | :--- |
+| `admin` | Administrador | Todo: usuarios, anulaciones, mermas, auditoría, dashboard y respaldos |
+| `almacen1` | Almacenero | Catálogo, categorías y recepción de lotes |
+| `cajero1`, `cajero2` | Cajero | Turnos de caja, punto de venta, cobros y clientes |
+
+> La contraseña de demostración de la base local es `TrackStore2026!`: no es una contraseña real y solo existe en `seed.sql` (guardada como hash bcrypt). En el servidor de AWS las contraseñas se generan al azar durante el despliegue y no se publican. Cámbielas en **Mi perfil** antes de usar el sistema en un negocio. Detalles de red, respaldos, ejecución sin Docker y seguridad: [`docs/INFRAESTRUCTURA.md`](docs/INFRAESTRUCTURA.md).
+
+### Instalación paso a paso sin Docker
+
+**Requisitos previos:** Git, Python 3.12, PostgreSQL 16 (con `psql`) y un navegador moderno (Chrome, Edge o Firefox).
+
+1. **Obtener el código**
+   ```bash
+   git clone https://github.com/hebexort771/TrackStore.git
+   cd TrackStore
+   ```
+2. **Crear la base de datos** (como superusuario de PostgreSQL; en Windows, desde *SQL Shell* o Git Bash)
+   ```bash
+   createdb -U postgres trackstore
+   psql -U postgres -d trackstore -f database/schema.sql
+   POSTGRES_USER=postgres POSTGRES_DB=trackstore APP_DB_PASSWORD='<elija una clave>' bash database/permisos.sh
+   psql -U postgres -d trackstore -f database/seed.sql
+   ```
+   `permisos.sh` crea el usuario `trackstore_app` con mínimo privilegio (sin DELETE); la aplicación siempre se conecta con él.
+3. **Ejecutar el backend**
+   ```bash
+   cd backend
+   python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
+   pip install -r requirements.txt
+   export DATABASE_URL='postgresql+psycopg://trackstore_app:<la clave del paso 2>@localhost:5432/trackstore'
+   uvicorn app.main:app --host 0.0.0.0 --port 8000
+   ```
+4. **Abrir el frontend:** el mismo backend sirve la carpeta `frontend/`; abra **http://localhost:8000**. La API queda en `/api` y su documentación interactiva en `/api/docs`.
+5. **Ejecutar las pruebas** (con el backend en marcha y la base recién sembrada, en otra terminal dentro de `backend/`)
+   ```bash
+   export TS_CLAVE_DEMO='TrackStore2026!'
+   python tests/prueba_integral.py      # 39 verificaciones funcionales
+   python tests/prueba_seguridad.py     # 7 pruebas de seguridad
+   pip-audit -r requirements.txt        # vulnerabilidades de dependencias
+   ```
+   Resultados y tablas de pruebas en [`docs/PRUEBAS.md`](docs/PRUEBAS.md); validación final en [`docs/INFORME_VALIDACION.md`](docs/INFORME_VALIDACION.md).
 
 **Venta rápida en el POS:** abrir turno → escanear (`Enter`) → `F2` cobrar → `Enter` → ticket. Atajos completos en [`docs/DISENO_FRONTEND.md`](docs/DISENO_FRONTEND.md).
 
@@ -64,7 +101,11 @@ TrackStore/
 │   ├── REGISTRO_CAMBIOS.md             # Historial de decisiones y cambios de diseño
 │   ├── INFRAESTRUCTURA.md              # Despliegue, red local, respaldos y seguridad
 │   ├── DISENO_FRONTEND.md              # Arquitectura de interfaz, vistas y atajos POS
-│   └── DESPLIEGUE_AWS.md               # Despliegue en AWS Academy (EC2 + Docker)
+│   ├── DESPLIEGUE_AWS.md               # Despliegue en AWS Academy (EC2 + Docker)
+│   ├── API_CONTRATO.md                 # Contrato de los 44 endpoints de la API
+│   ├── PRUEBAS.md                      # Tablas de pruebas funcionales, de seguridad y no funcionales
+│   ├── REGISTRO_DEFECTOS.md            # Defectos encontrados y su corrección
+│   └── INFORME_VALIDACION.md           # Validación final de requisitos
 ├── database/
 │   ├── schema.sql                      # DDL PostgreSQL: tablas, restricciones, índices, triggers
 │   ├── permisos.sh                     # Rol de la app con mínimo privilegio (sin DELETE)
@@ -80,6 +121,7 @@ TrackStore/
 │   │   ├── servicios/                  # Lógica de negocio: ventas FEFO, caja, inventario…
 │   │   └── rutas/endpoints.py          # Endpoints /api (capa de presentación)
 │   ├── tests/prueba_integral.py        # Prueba de punta a punta (FEFO, concurrencia, RBAC…)
+│   ├── tests/prueba_seguridad.py       # Siete pruebas de seguridad
 │   ├── requirements.txt
 │   └── Dockerfile
 ├── frontend/                           # SPA sin dependencias (HTML, CSS, JS)
@@ -106,7 +148,7 @@ TrackStore/
 - **Seguridad:** `bcrypt` coste 12, sesiones del lado servidor con cookie `HttpOnly`/`SameSite=Strict`, CSP estricta, RBAC en cada endpoint.
 - **Moneda y zona horaria:** Soles (PEN) con `NUMERIC(12,2)` y `Decimal`; `TIMESTAMPTZ` en `America/Lima`.
 - **Periféricos:** Lectores de código de barras USB HID e impresoras térmicas de 80 mm.
-- **Despliegue:** Docker Compose (servidor único en la red local).
+- **Despliegue:** Docker Compose (servidor único en la red local) y en la nube en AWS EC2 con Caddy y HTTPS: https://trackstore.duckdns.org (con el lab de AWS Academy encendido).
 
 ---
 
@@ -120,4 +162,25 @@ TrackStore/
 - [x] API REST backend con validación RBAC en servidor (RF-01 a RF-18).
 - [x] Interfaz web: POS operable con teclado y escáner, y vistas administrativas.
 - [x] Prueba integral automatizada: FEFO, partición manual, venta concurrente de la última unidad, folios sin saltos, arqueo ciego, anulación ≤ 10 días, mermas, bloqueo por fuerza bruta y auditoría sin secretos.
-- [ ] Pruebas de carga con 100 000 productos (RNF-01) y prueba DAST automatizada (RNF-09).
+- [x] Pruebas de carga con 100 000 productos (RNF-01) y siete pruebas de seguridad automatizadas (RNF-09).
+- [x] Depuración final, informe de validación y versión `v1.0`.
+- [ ] Verificación en Windows, Edge y Firefox (RNF-06) e impresión en una térmica física (RF-10).
+
+---
+
+## 🤖 Uso de la IA en el proyecto
+
+TrackStore se desarrolló con asistencia de IA siguiendo `AGENTS.md`. El equipo definió el problema y las reglas de negocio (venta anónima, precios con IGV incluido, anulación hasta 10 días, solo soles y partición manual de lotes), aprobó las propuestas marcadas como *Propuesta IA* y revisó y probó el resultado.
+
+**¿En qué tareas la IA fue más útil y en cuáles cometió más errores?**
+Fue más útil para convertir los requisitos en el esquema SQL con sus restricciones, generar la API por capas y el frontend, escribir las pruebas automatizadas y preparar el despliegue con Docker, AWS y HTTPS. Cometió más errores en detalles finos de las librerías y del entorno: el bloqueo `FOR UPDATE` con las relaciones de SQLAlchemy (DEF-01), validaciones de Pydantic (DEF-07), consultas con joins (DEF-06), el nombre de la imagen de Ubuntu en AWS (DEF-02) y valores por defecto inseguros, como contraseñas de ejemplo en `docker-compose.yml` (DEF-03).
+
+**¿Qué documentos o reglas de AGENTS.md mejoraron más el código generado?**
+Las reglas de integridad transaccional (bloqueo pesimista en orden ascendente de `id`, stock nunca negativo, lote vendible solo con fecha posterior a hoy), la prohibición de usar `float` para dinero, la validación del rol en el servidor y la eliminación lógica. Los códigos RF y RN de `REQUISITOS_FUNCIONALES.md` permitieron que cada prueba citara la regla que verifica, y la etiqueta *Propuesta IA* obligó a pedir aprobación antes de agregar entidades nuevas (categorías, cajas y el motor PostgreSQL).
+
+**¿Qué defecto importante detectó el equipo en el código generado por la IA?**
+DEF-01: el código generado hacía fallar cualquier venta con error 500, porque PostgreSQL no permite `FOR UPDATE` sobre un `LEFT JOIN` que SQLAlchemy creaba solo. Lo detectó la prueba integral antes de llegar a la interfaz y se corrigió bloqueando explícitamente la tabla de lotes. En la depuración final también se encontraron contraseñas por defecto escritas en la configuración (DEF-03).
+
+**¿Qué haría distinto en un próximo proyecto desarrollado con IA?**
+Escribir el contrato de API y las pruebas de seguridad desde la primera etapa y pedir a la IA que las ejecute después de cada cambio; revisar con criterio de seguridad cada valor por defecto que proponga; hacer commits pequeños desde el primer día; y probar en Windows y en varios navegadores desde el inicio, no al final.
+

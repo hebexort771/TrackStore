@@ -14,6 +14,7 @@ Este documento establece las instrucciones, restricciones y estándares operativ
   - `docs/REQUISITOS_NO_FUNCIONALES.md`
   - `docs/MODELO_DATOS.md`
   - `docs/REGISTRO_CAMBIOS.md` (historial de decisiones y cambios de diseño)
+  - `docs/API_CONTRATO.md` (contrato de los endpoints), `docs/PRUEBAS.md` (tablas de pruebas), `docs/REGISTRO_DEFECTOS.md` e `docs/INFORME_VALIDACION.md`
 - **Numeración oficial de requisitos:** `docs/REQUISITOS_FUNCIONALES.md` es la fuente única de los códigos `RF-xx` y `RN-xx.y`; `docs/REQUISITOS_NO_FUNCIONALES.md` lo es de los `RNF-xx`.
 
 ---
@@ -68,3 +69,26 @@ Este documento establece las instrucciones, restricciones y estándares operativ
 - **Sin código innecesario:** No agregar librerías externas o dependencias superfluas sin justificación técnica documentada.
 - **Transparencia en Propuestas:** Si el agente propone una mejora o entidad no contemplada originalmente, debe marcarla claramente como **"Propuesta IA"** y solicitar confirmación.
 - **Trazabilidad de cambios:** Todo cambio en reglas de negocio, modelo de datos o endpoints debe registrarse en `docs/REGISTRO_CAMBIOS.md` y reflejarse en todos los documentos afectados en el mismo incremento.
+
+---
+
+## 5. Reglas acordadas durante el desarrollo
+
+- **Decisiones de negocio del equipo:** se permite la venta anónima (el cliente es opcional); los precios del catálogo incluyen IGV; una venta se puede anular solo hasta 10 días después de emitida y solo por el Administrador; la única moneda es el sol (PEN); el cajero puede elegir manualmente un lote y el saldo se reparte automáticamente en orden FEFO.
+- **Secretos:** ninguna contraseña, clave o token se escribe en el código ni en `docker-compose.yml`; se leen de `.env` (que nunca se versiona) o de variables de entorno. Las pruebas leen la contraseña de demostración de `TS_CLAVE_DEMO`.
+- **Pruebas obligatorias:** todo cambio en backend debe mantener en verde `backend/tests/prueba_integral.py` y `backend/tests/prueba_seguridad.py`; un requisito nuevo se entrega con su prueba.
+- **Defectos:** toda falla se registra en `docs/REGISTRO_DEFECTOS.md` (ID `DEF-xx`, severidad, corrección y estado) antes de corregirla.
+- **Contrato de API:** un endpoint nuevo o modificado se refleja en `docs/API_CONTRATO.md` y en la matriz RBAC del mismo incremento.
+- **Commits:** mensajes descriptivos con prefijo (`feat:`, `fix:`, `docs:`, `test:`); la versión entregada se marca con una etiqueta (`v1.0`).
+
+## 6. Comandos del proyecto
+
+| Tarea | Comando |
+| :--- | :--- |
+| Levantar todo con Docker | `docker compose up -d --build` (requiere `.env` copiado de `.env.example`) |
+| Crear la base de datos sin Docker | `psql -f database/schema.sql`, `bash database/permisos.sh`, `psql -f database/seed.sql` (pasos completos en el README) |
+| Backend + frontend sin Docker | `cd backend && uvicorn app.main:app --port 8000` y abrir http://localhost:8000 |
+| Pruebas | `cd backend && python tests/prueba_integral.py && python tests/prueba_seguridad.py` |
+| Auditoría de dependencias | `pip-audit -r backend/requirements.txt` |
+| Desplegar en AWS | `curl -fsSL https://raw.githubusercontent.com/hebexort771/TrackStore/main/deploy/aws/desplegar.sh \| bash` |
+

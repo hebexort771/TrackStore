@@ -92,3 +92,11 @@ Se implementaron la base de datos, el backend y el frontend según esta especifi
 - **Dominio y HTTPS** *(Propuesta IA, aprobada)*: `trackstore.duckdns.org` con Caddy y Let's Encrypt (`docker-compose.https.yml`); cookie `Secure` y la IP real del cliente en la auditoría.
 - **Rediseño visual** *(Propuesta IA, aprobada)*: identidad "Botella y latón", fuentes Fraunces e IBM Plex incluidas, logo, íconos SVG, login a pantalla dividida y menú agrupado por secciones. No cambia ninguna regla de negocio ni endpoint (ver `docs/DISENO_FRONTEND.md` §6).
 - **Escena de acceso y animaciones** *(Propuesta IA, aprobada)*: el login pasa a ser la fachada de la bodega con una cortina metálica que se sube arrastrando, con un clic o con cualquier tecla; fluorescentes que parpadean al encender, panel de vidrio y cierre de cortina al salir. Dentro de la app: indicador de menú deslizante, montos que ruedan, ticket que se imprime y dashboard que cuenta y crece. Sin librerías nuevas y sin cambios en reglas de negocio ni endpoints (ver `docs/DISENO_FRONTEND.md` §7).
+
+## 2026-12-01 — Depuración, versionamiento y entrega final (v1.0)
+
+- **Depuración:** prueba de humo desde una base de datos nueva con los tres roles; se corrigieron DEF-03 (contraseñas por defecto en `docker-compose.yml`, `seed.sql` y la prueba integral), DEF-04 (401 en la consola al abrir la página sin sesión) y DEF-05 (respaldo con socket Unix). Registro completo en `docs/REGISTRO_DEFECTOS.md`.
+- **Pruebas:** nueva `backend/tests/prueba_seguridad.py` con siete pruebas de seguridad; mediciones de rendimiento con 100 000 productos y prueba de respaldo y restauración (`docs/PRUEBAS.md`).
+- **Documentación:** `docs/API_CONTRATO.md` (44 endpoints), `docs/INFORME_VALIDACION.md` (29 de 30 requisitos cumplidos), README con instalación paso a paso y sección «Uso de la IA en el proyecto», y `AGENTS.md` con las reglas acordadas y los comandos.
+- **Versión:** etiqueta `v1.0` en el repositorio.
+
