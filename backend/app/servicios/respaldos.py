@@ -20,7 +20,8 @@ def generar_respaldo(db: Session, actor: Actor) -> Path:
     destino = RESPALDOS_DIR / f"trackstore_{marca}.sql"
     entorno = {**os.environ, "PGPASSWORD": url.password or ""}
     comando = ["pg_dump", "--no-owner", "--no-privileges", "--format=plain", "--encoding=UTF8",
-               "-h", url.host or "localhost", "-p", str(url.port or 5432), "-U", url.username or "", "-d",
+               "-h", url.host or url.query.get("host") or "localhost",            # socket Unix vía ?host= (DEF-05)
+               "-p", str(url.port or url.query.get("port") or 5432), "-U", url.username or "", "-d",
                url.database or "", "-f", str(destino)]
     try:
         resultado = subprocess.run(comando, env=entorno, capture_output=True, text=True, timeout=300, check=False)
